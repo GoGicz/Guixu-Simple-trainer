@@ -31,7 +31,7 @@
 1. Drag `mine.cheatmenu-1.1.0.zip` into the game window (or Mods > Installed > Install from file).
 2. Enable the mod. The game shows its normal "this mod contains code" warning; accept it.
 3. Load or start a save, press **F8**.
-4. Alternatively you can also just unzip `mine.cheatmenu-1.1.0.zip` to a folder and then drag it to the **"mods"** folder, create one if you don't have one yet.
+4. Alternatively you can also just unzip `mine.cheatmenu-1.1.0.zip` to a folder and then drag it to the **"mods"** folder in the game directory (next to your .exe), create one if you don't have one yet.
 
 The DLL is already compiled in `code/`. To rebuild it yourself: install the .NET 8 SDK, then run
 `dotnet build` inside `src/` (the project expects the mod to sit at `<game>/mods/mine.cheatmenu/`; otherwise add
