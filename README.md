@@ -14,6 +14,18 @@ Simple trainer menu for guixu mortal realm which has these options:
 - **and more**
 - **Techniques | Search by id or name, learn at the highest layer your realm allows.**
 
+**Example**
+  <img width="1920" height="1080" alt="obrazek" src="https://github.com/user-attachments/assets/f01256c6-7f33-414d-b89d-5aa16967e2bd" />
+
+  **Example 2**
+  <img width="1920" height="1080" alt="obrazek" src="https://github.com/user-attachments/assets/720fc563-3bab-4eb7-8417-71ba796a3fc1" />
+
+  **Example 3**
+  <img width="1920" height="1080" alt="obrazek" src="https://github.com/user-attachments/assets/a9e11d24-b15f-45de-a4b3-d1dff239eb6f" />
+
+
+
+
 ## **How to use and Install:**
 
 1. Drag `mine.cheatmenu-1.1.0.zip` into the game window (or Mods > Installed > Install from file).
