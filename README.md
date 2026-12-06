@@ -1,6 +1,6 @@
 **Guixu-Simple-trainer**
 
-**built against game version "0.14.2".**
+**built for game version "0.14.2".**
 
 *Simple trainer menu for guixu cultivation: mortal realm which has these options:*
 
