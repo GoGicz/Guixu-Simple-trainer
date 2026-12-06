@@ -1,5 +1,7 @@
 **Guixu-Simple-trainer**
 
+**built against game version "0.14.2".**
+
 Simple trainer menu for guixu mortal realm which has these options:
 
 - **modify your stats**
@@ -12,11 +14,15 @@ Simple trainer menu for guixu mortal realm which has these options:
 - **and more**
 - **Techniques | Search by id or name, learn at the highest layer your realm allows.**
 
-## **How to use:**
+## **How to use and Install:**
 
-**built against game version "0.14.2".**
+1. Drag `mine.cheatmenu-1.1.0.zip` into the game window (or Mods > Installed > Install from file).
+2. Enable the mod. The game shows its normal "this mod contains code" warning; accept it.
+3. Load or start a save, press **F8**.
 
-**Press **F8** in game to open or close it.**
+The DLL is already compiled in `code/`. To rebuild it yourself: install the .NET 8 SDK, then run
+`dotnet build` inside `src/` (the project expects the mod to sit at `<game>/mods/mine.cheatmenu/`; otherwise add
+`-p:GameBin="<path to data_Xgame_windows_x86_64>/"`).
 
 ## How it works (so you can trust it)
 - Items, techniques and realm use the game's **own debug-console functions**, called the same way the console calls them.
