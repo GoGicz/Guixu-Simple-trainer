@@ -1,0 +1,3 @@
+<!-- Blocks any parent Directory.Build.props (same trick the official example uses). -->
+<Project>
+</Project>

@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Cheat menu code mod for the game version in mod.json.
+    Output goes to ../code/mine.cheatmenu.dll (the game loads DLLs from the mod's code/ folder).
+    GameBin = the game's data_Xgame_windows_x86_64 folder. The default assumes this mod sits at <game>/mods/mine.cheatmenu/.
+    Override on the command line if needed:   dotnet build -p:GameBin="C:/path/to/data_Xgame_windows_x86_64/"
+    None of the referenced game DLLs are copied (Private=false); the game's running copies are used.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>mine.cheatmenu</AssemblyName>
+    <RootNamespace>CheatMenu</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <GameBin Condition="'$(GameBin)' == ''">$(MSBuildThisFileDirectory)../../../data_Xgame_windows_x86_64/</GameBin>
+    <OutputPath>$(MSBuildThisFileDirectory)../code/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Xgame"><HintPath>$(GameBin)Xgame.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Xgame.Application"><HintPath>$(GameBin)Xgame.Application.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Xgame.Domain"><HintPath>$(GameBin)Xgame.Domain.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Xgame.Infrastructure"><HintPath>$(GameBin)Xgame.Infrastructure.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(GameBin)0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="GodotSharp"><HintPath>$(GameBin)GodotSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Guixu.Stage.Core"><HintPath>$(GameBin)Guixu.Stage.Core.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

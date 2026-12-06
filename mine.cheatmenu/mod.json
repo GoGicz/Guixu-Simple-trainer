@@ -1,0 +1,10 @@
+{
+  "id": "mine.cheatmenu",
+  "name": "Cheat Menu",
+  "nameEn": "Cheat Menu",
+  "author": "me",
+  "version": "1.1.0",
+  "description": "In-game cheat menu (press F8): spirit stones, refill HP/focus, set exact cultivation / body / spirit bar values, give items, learn techniques, set realm, edit character stats / Insight / HP / focus with debug bonuses, sect contribution, NPC favor, item browser by category, save backup. Code mod: needs the game's code-mod warning accepted; saves become modded saves and do not unlock achievements.",
+  "gameVersion": "0.14.2",
+  "dependencies": []
+}

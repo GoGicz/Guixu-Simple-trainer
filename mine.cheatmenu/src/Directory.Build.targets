@@ -1,0 +1,3 @@
+<!-- Blocks any parent Directory.Build.targets (same trick the official example uses). -->
+<Project>
+</Project>
