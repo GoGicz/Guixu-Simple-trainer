@@ -33,6 +33,11 @@
 3. Load or start a save, press **F8**.
 4. Alternatively you can also just unzip `mine.cheatmenu-1.1.0.zip` to a folder and then drag it to the **"mods"** folder in the game directory (next to your .exe), create one if you don't have one yet.
 
+**Example of the mod structure in the game directory:**
+
+<img width="621" height="162" alt="obrazek" src="https://github.com/user-attachments/assets/9c54a44a-818b-4027-8174-a87a69aef455" />
+
+
 The DLL is already compiled in `code/`. To rebuild it yourself: install the .NET 8 SDK, then run
 `dotnet build` inside `src/` (the project expects the mod to sit at `<game>/mods/mine.cheatmenu/`; otherwise add
 `-p:GameBin="<path to data_Xgame_windows_x86_64>/"`).
