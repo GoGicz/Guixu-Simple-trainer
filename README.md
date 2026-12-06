@@ -2,7 +2,7 @@
 
 **built against game version "0.14.2".**
 
-Simple trainer menu for guixu mortal realm which has these options:
+*Simple trainer menu for guixu cultivation: mortal realm which has these options:*
 
 - **modify your stats**
 - **modify cultivation progress and efficiency**
