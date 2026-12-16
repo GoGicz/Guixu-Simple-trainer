@@ -12,7 +12,8 @@
 - **Back up your save**
 - **cheat in more money**
 - **Techniques, Search by id or name, learn at the highest layer your realm allows.**
-- **and more**
+- **Modify your current age and maximum lifespan**
+- **Teleport anywhere for free and instantly**
 
 **Example**
   <img width="1920" height="1080" alt="obrazek" src="https://github.com/user-attachments/assets/f01256c6-7f33-414d-b89d-5aa16967e2bd" />
