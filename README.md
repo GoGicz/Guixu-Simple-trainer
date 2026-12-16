@@ -1,6 +1,6 @@
 **Guixu-Simple-trainer**
 
-**built for game version "0.14.2".**
+**built for game version "1.0.1".**
 
 *Simple trainer menu for guixu cultivation: mortal realm which has these options:*
 
@@ -28,10 +28,10 @@
 
 ## **How to use and Install:**
 
-1. Drag `mine.cheatmenu-1.1.0.zip` into the game window (or Mods > Installed > Install from file).
+1. Drag `mine.cheatmenu-1.2.1.zip` into the game window (or Mods > Installed > Install from file).
 2. Enable the mod. The game shows its normal "this mod contains code" warning; accept it.
 3. Load or start a save, press **F8**.
-4. Alternatively you can also just unzip `mine.cheatmenu-1.1.0.zip` to a folder and then drag it to the **"mods"** folder in the game directory (next to your .exe), create one if you don't have one yet.
+4. Alternatively you can also just unzip `mine.cheatmenu-1.2.1.zip` to a folder and then drag it to the **"mods"** folder in the game directory (next to your .exe), create one if you don't have one yet.
 
 **Example of the mod structure in the game directory:**
 
@@ -50,7 +50,7 @@ The DLL is already compiled in `code/`. To rebuild it yourself: install the .NET
 ## Limits and warnings
 - Using the menu flags the save as "debug console used". Code mods also disable achievements and use the modded-save side.
 - Do not use it during a battle, a loading screen or a time-skip. The game may overwrite the change.
-- Game updates can break code mods. The manifest says 0.14.2; rebuild or ask for an update after a patch.
+- Game updates can break code mods. The manifest says 1.0.1; rebuild or ask for an update after a patch.
 - Stat bonuses are kept in `cheatmenu_bonuses.json` in the game's user folder (not in the save) and apply to whichever save you load. Switch them off in the Stats tab, or delete that file, and the character is vanilla again.
 - Insight is added to your base Insight, so +200 means roughly triple rate; it does not scale fixed one-off rewards.
 - Problems? Look for lines starting with `[CheatMenu]` in the game log. Mod-page errors E-4001 to E-4003 are explained in the manual (chapter 40).
