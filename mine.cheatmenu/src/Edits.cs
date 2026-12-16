@@ -44,7 +44,7 @@ public static class Edits
 
         if (!TrackBarRules.KeepsBar(p, track))
             throw new InvalidOperationException(track == Body
-                ? "This character has no separate body bar (body is the main track - use the main one)."
+                ? "This character has no separate body bar (body is merged into the main track - use the main one)."
                 : "This character has no separate bar for that track.");
 
         var bar = TrackBarRules.Of(p, track, model);
@@ -168,5 +168,34 @@ public static class Edits
         var list = w.Relations.Select(r => ReferenceEquals(r, rel) ? updated : r).ToList();
         var next = w with { Relations = list };
         return (next, updated.State.AffinityValue);
+    }
+
+    // ------------------------------------------------------------------ v1.2: age and maximum lifespan
+
+    public const int MaxAge = 100_000;
+
+    public static WorldCharacter WithAge(WorldCharacter p, long years)
+        => p with { AgeYears = (int)Math.Clamp(years, 0, MaxAge) };
+
+    /// <summary>The maximum lifespan exactly as the game computes it (realm + innate factor + bonus years, scaled by difficulty).</summary>
+    public static int Lifespan(WorldCharacter p, CultivationModelDefinition model, int worldSeed) => LifespanModel.Of(p, model, worldSeed);
+
+    /// <summary>
+    /// Makes the maximum lifespan equal to the target by shifting only the ledger's bonus years (the game's own formula does the rest).
+    /// Sources already in the ledger are left alone. Returns the lifespan actually reached (it can differ if the game's formula rounds or has a floor).
+    /// </summary>
+    public static (WorldCharacter person, int applied) WithLifespan(WorldCharacter p, CultivationModelDefinition model, int worldSeed, long target)
+    {
+        int want = (int)Math.Clamp(target, 1, MaxAge);
+        var person = p;
+        long bonus = p.LongevityBonusYears;
+        for (int i = 0; i < 4; i++)
+        {
+            int current = LifespanModel.Of(person, model, worldSeed);
+            if (current == want) break;
+            bonus = Math.Clamp(bonus + (want - current), -1_000_000, 1_000_000);
+            person = person with { Longevity = new LongevityLedger(p.LongevitySourceIds, (int)bonus) };
+        }
+        return (person, LifespanModel.Of(person, model, worldSeed));
     }
 }

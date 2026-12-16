@@ -40,6 +40,12 @@ internal sealed class MenuUi : IDisposable
     private readonly Dictionary<string, LineEdit> _pctInputs = new();
     private Label _hookLabel, _bonusState;
 
+    // life / teleport
+    private Label _lifeLabel, _whereLabel;
+    private LineEdit _ageInput, _lifeInput, _placeFilter;
+    private ItemList _placeList;
+    private List<(string id, string name, string county, string type)> _placeRows = new();
+
     // sect / favor
     private Label _sectLabel, _favorLabel;
     private LineEdit _sectInput, _favorSearch, _favorInput;
@@ -174,6 +180,8 @@ internal sealed class MenuUi : IDisposable
             tabs.AddChild(BuildStatsTab());
             tabs.AddChild(BuildItemsTab());
             tabs.AddChild(BuildTechniquesTab());
+            tabs.AddChild(BuildLifeTab());
+            tabs.AddChild(BuildTeleportTab());
             tabs.AddChild(BuildSectTab());
             tabs.AddChild(BuildFavorTab());
             root.AddChild(tabs);
@@ -445,6 +453,63 @@ internal sealed class MenuUi : IDisposable
         return page;
     }
 
+    private Control BuildLifeTab()
+    {
+        var page = Page("Life");
+        _lifeLabel = MakeLabel("-", wrap: true);
+        _ageInput = MakeEdit("years", "0", 120);
+        _lifeInput = MakeEdit("years", "0", 120);
+        page.AddChild(_lifeLabel);
+        page.AddChild(Row(MakeLabel("Current age:"), _ageInput,
+            MakeButton("Set age", () => { long v = ReadNumber(_ageInput); GameApi.SetAge(_g, v); SetStatus($"Age set to {Math.Clamp(v, 0, Edits.MaxAge)}.", true); })));
+        page.AddChild(Row(MakeLabel("Maximum lifespan:"), _lifeInput,
+            MakeButton("Set lifespan", () =>
+            {
+                int got = GameApi.SetLifespan(_g, ReadNumber(_lifeInput));
+                SetStatus($"Maximum lifespan is now {got} years.", true);
+            })));
+        page.AddChild(MakeLabel("Lifespan is worked out by the game from your realm plus bonus years; the menu adds or removes bonus years so the total matches what you type. Breaking through to a higher realm raises the base as usual.", UiType.Tier.Caption, wrap: true));
+        return page;
+    }
+
+    private Control BuildTeleportTab()
+    {
+        var page = Page("Teleport");
+        _whereLabel = MakeLabel("-");
+        _placeFilter = MakeEdit("filter by name, county or id", "", 300);
+        _placeFilter.TextChanged += _ => Safe(RebuildPlaces);
+        _placeList = NewList(380);
+        page.AddChild(_whereLabel);
+        page.AddChild(Row(_placeFilter, MakeButton("Teleport to selected", () => Safe(TeleportSelected))));
+        page.AddChild(MakeLabel("Instant, free, and no time passes. Do not use during a battle or while travelling. If the map looks stale, open and close it.", UiType.Tier.Caption, wrap: true));
+        page.AddChild(_placeList);
+        return page;
+    }
+
+    private void RebuildPlaces()
+    {
+        if (_placeList == null) return;
+        var q = (_placeFilter.Text ?? "").Trim();
+        if (_allPlaces.Count == 0) _allPlaces = GameApi.Locations(_g);
+        _placeRows = _allPlaces.Where(x => q.Length == 0 ||
+                x.name.Contains(q, StringComparison.OrdinalIgnoreCase) || x.county.Contains(q, StringComparison.OrdinalIgnoreCase) || x.id.Contains(q, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(x => x.county).ThenBy(x => x.name).Take(800).ToList();
+        _placeList.Clear();
+        foreach (var r in _placeRows) _placeList.AddItem($"{r.county}  /  {r.name}    [{r.type}]    {r.id}");
+        SetStatus($"{_placeRows.Count} place(s).", true);
+    }
+
+    private List<(string id, string name, string county, string type)> _allPlaces = new();
+
+    private void TeleportSelected()
+    {
+        var sel = _placeList.GetSelectedItems();
+        if (sel.Length == 0 || sel[0] < 0 || sel[0] >= _placeRows.Count) throw new InvalidOperationException("Select a destination in the list first.");
+        var r = _placeRows[sel[0]];
+        GameApi.Teleport(_g, r.id);
+        SetStatus($"Teleported to {r.name} ({r.county}).", true);
+    }
+
     private Control BuildSectTab()
     {
         var page = Page("Sect");
@@ -613,6 +678,50 @@ internal sealed class MenuUi : IDisposable
             var bar = Xgame.Domain.Cultivation.TrackBarRules.Of(p, track, c.CultivationModel);
             _trackLabels[track].Text = $"{TrackName(track)}:  {GameApi.StageText(c, bar.Realm, bar.Stage)}    {bar.Points:N0} / {Req(GameApi.Required(p, c, track))}";
         }
+
+        RefreshStats(p);
+        RefreshSect();
+        RefreshLife(p);
+    }
+
+    private void RefreshStats(Xgame.Domain.World.WorldCharacter p)
+    {
+        if (_hookLabel == null) return;
+        _hookLabel.Text = DebugBonuses.HookOk ? "" : "Stat hook not installed (" + DebugBonuses.HookError + "). The stat boxes below will not change anything.";
+        _bonusState.Text = DebugBonuses.Enabled ? "Stat bonuses: ON" : "Stat bonuses: OFF";
+        var view = GameApi.Attributes(_g);
+        foreach (var (key, label, read) in SheetStats)
+        {
+            double bonus = DebugBonuses.Get(key);
+            _statLabels[key].Text = $"{label}:  sheet {(view == null ? "-" : read(view).ToString("0.##"))}    (debug bonus {bonus:0.##})";
+        }
+        foreach (var (stat, label) in PctStats)
+        {
+            string total = "";
+            if (view != null)
+            {
+                if (stat == Xgame.Domain.World.CharacterModifiers.InsightPct) total = $"    sheet {view.Insight?.Value:0.##}";
+                else if (stat == Xgame.Domain.World.CharacterModifiers.VitalityCapPct) total = $"    sheet {view.VitalityCap?.Value:0.##}";
+                else total = $"    sheet {view.FocusCap?.Value:0.##}";
+            }
+            _pctLabels[stat].Text = $"{label}:{total}    (debug +{Edits.DebugPctOf(p, stat)}%)";
+        }
+    }
+
+    private void RefreshSect()
+    {
+        if (_sectLabel == null) return;
+        var name = GameApi.SectName(_g);
+        _sectLabel.Text = name == null ? "You are not in a sect." :
+            $"Sect: {UiText.T(name, "")}    Contribution points: {GameApi.Contribution(_g):N0}    Missed-duty strikes: {GameApi.DutyStrikes(_g)}";
+    }
+
+    private void RefreshLife(Xgame.Domain.World.WorldCharacter p)
+    {
+        if (_lifeLabel == null) return;
+        int life = GameApi.Lifespan(_g);
+        _lifeLabel.Text = $"Age: {p.AgeYears} years    Maximum lifespan: {life} years    Years left: {life - p.AgeYears}    (bonus years in ledger: {p.LongevityBonusYears})";
+        if (_whereLabel != null) _whereLabel.Text = "You are at: " + GameApi.LocationName(_g, GameApi.CurrentLocation(_g) ?? "");
     }
 
     private static string Req(int required) => required == int.MaxValue ? "no limit" : required.ToString("N0");
@@ -624,6 +733,9 @@ internal sealed class MenuUi : IDisposable
         var c = GameApi.Content(_g);
         if (p == null || c == null || _stoneInput == null) return;
         EnsureItems();
+        _ageInput.Text = p.AgeYears.ToString();
+        _lifeInput.Text = GameApi.Lifespan(_g).ToString();
+        _allPlaces = GameApi.Locations(_g); RebuildPlaces();
         _sectInput.Text = GameApi.Contribution(_g).ToString();
         foreach (var (key, _, _) in SheetStats) _statInputs[key].Text = DebugBonuses.Get(key).ToString("0.##");
         foreach (var (stat, _) in PctStats) _pctInputs[stat].Text = Edits.DebugPctOf(p, stat).ToString();

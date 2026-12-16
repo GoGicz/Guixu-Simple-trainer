@@ -1,10 +1,10 @@
-# Cheat Menu (mine.cheatmenu) 1.1.0
+# Cheat Menu (mine.cheatmenu) 1.2.1
 
-An in-game cheat menu for Guixu Mortal Realm, built against game version **0.14.2**.
+An in-game cheat menu for Guixu Mortal Realm, built against game version **1.0.1**.
 Press **F8** in game to open or close it.
 
 ## Install
-1. Drag `mine.cheatmenu-1.1.0.zip` into the game window (or Mods > Installed > Install from file).
+1. Drag `mine.cheatmenu-1.2.1.zip` into the game window (or Mods > Installed > Install from file).
 2. Enable the mod. The game shows its normal "this mod contains code" warning; accept it.
 3. Load or start a save, press **F8**.
 
@@ -20,6 +20,8 @@ The DLL is already compiled in `code/`. To rebuild it yourself: install the .NET
 | Stats | Extra "debug" bonus points for Might, Dao, Might Ward, Dao Ward, Crit, Crit Damage, Lifesteal, Status Resist, Swiftness. Shows on the character sheet and in battle. Master on/off switch and clear-all. Also percent boosts for **Insight** (study/cultivation efficiency), max HP and max focus, stored as a modifier labelled "Debug". |
 | Items | Every item listed up front. Filter by category, tier and name, pick a count, give. |
 | Techniques | Search by id or name, learn at the highest layer your realm allows. |
+| Life | Set your current age and your maximum lifespan to an exact number of years. The game computes lifespan from realm and bonus years; the menu adjusts the bonus years to reach your number. |
+| Teleport | Every place in your world's counties, filterable. Instant, free, no time passes. |
 | Sect | Shows your sect, contribution points and missed-duty strikes. Set exactly, add (negative spends), quick buttons, clear duty strikes. |
 | Favor | Search people, see and set how much they like you (-350..350). |
 | Resources | (also) "Back up saves" copies your save folder to a timestamped `cheatmenu_backups` folder next to it. It only copies. |
@@ -37,8 +39,8 @@ Notes on the cultivation tab:
 ## Limits and warnings
 - Using the menu flags the save as "debug console used". Code mods also disable achievements and use the modded-save side.
 - Do not use it during a battle, a loading screen or a time-skip. The game may overwrite the change.
-- Game updates can break code mods. The manifest says 0.14.2; rebuild or ask for an update after a patch.
+- Game updates can break code mods. The manifest says 1.0.1; rebuild or ask for an update after a patch.
 - Stat bonuses are kept in `cheatmenu_bonuses.json` in the game's user folder (not in the save) and apply to whichever save you load. Switch them off in the Stats tab, or delete that file, and the character is vanilla again.
 - Insight is added to your base Insight, so +200 means roughly triple rate; it does not scale fixed one-off rewards.
-- Not included yet: god mode, time skip, setting the stage number directly, sect rank changes.
+- Not included yet: god mode, time skip, setting the stage number directly, sect rank changes. Teleport skips travel events and arrival scenes on purpose.
 - Problems? Look for lines starting with `[CheatMenu]` in the game log. Mod-page errors E-4001 to E-4003 are explained in the manual (chapter 40).

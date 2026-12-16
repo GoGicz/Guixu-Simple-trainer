@@ -38,6 +38,8 @@ internal static class GameApi
     private static readonly MethodInfo LearnArt = AccessTools.Method(Boot, "LearnDebugArt");
     private static readonly MethodInfo FindRealms = AccessTools.Method(Boot, "FindDebugRealms");
     private static readonly MethodInfo SetRealm = AccessTools.Method(Boot, "SetDebugRealm");
+    private static readonly MethodInfo PlacePlayer = AccessTools.Method(Boot, "PlacePlayerForDiagnostics");
+    private static readonly MethodInfo SetViewed = AccessTools.Method(Boot, "SetViewedLocationForDiagnostics");
 
     /// <summary>Names of game members this mod needs but could not find (empty = all good).</summary>
     public static List<string> Problems()
@@ -55,6 +57,8 @@ internal static class GameApi
         Check(LearnArt, "GameBootstrap.LearnDebugArt");
         Check(FindRealms, "GameBootstrap.FindDebugRealms");
         Check(SetRealm, "GameBootstrap.SetDebugRealm");
+        Check(PlacePlayer, "GameBootstrap.PlacePlayerForDiagnostics");
+        Check(SetViewed, "GameBootstrap.SetViewedLocationForDiagnostics");
         return missing;
     }
 
@@ -256,12 +260,15 @@ internal static class GameApi
     public static string BackupSaves(GameBootstrap g)
     {
         var dirs = new List<string>();
-        foreach (var field in new[] { "_saveRepository", "_localSaveRepository", "_moddedSaveRepository", "_vanillaSaveRepository" })
+        foreach (var field in new[] { "_saveRepository", "_moddedLocal", "_localSaveRepository", "_moddedSaveRepository", "_vanillaSaveRepository" })
         {
             var repo = AccessTools.Field(Boot, field)?.GetValue(g);
             var dir = repo == null ? null : AccessTools.Field(repo.GetType(), "_saveDirectory")?.GetValue(repo) as string;
             if (!string.IsNullOrEmpty(dir) && System.IO.Directory.Exists(dir) && !dirs.Contains(dir)) dirs.Add(dir);
         }
+        // A folder nested inside another listed folder (modded saves live in a "mods" subfolder) is already covered by its parent.
+        string Norm(string d) => System.IO.Path.GetFullPath(d).TrimEnd('/', '\\') + System.IO.Path.DirectorySeparatorChar;
+        dirs = dirs.Where(d => !dirs.Any(o => o != d && Norm(d).StartsWith(Norm(o), StringComparison.OrdinalIgnoreCase))).ToList();
         if (dirs.Count == 0) throw new InvalidOperationException("Could not locate the save folder.");
 
         long total = 0;
@@ -290,5 +297,67 @@ internal static class GameApi
             System.IO.File.Copy(f, System.IO.Path.Combine(to, System.IO.Path.GetFileName(f)), false);
         foreach (var d in System.IO.Directory.GetDirectories(from))
             CopyDir(d, System.IO.Path.Combine(to, System.IO.Path.GetFileName(d)));
+    }
+
+    // ================================================================ v1.2
+
+    public static int Age(GameBootstrap g) => Player(g)?.AgeYears ?? 0;
+
+    public static int Lifespan(GameBootstrap g)
+    {
+        var p = Player(g); var c = Content(g); var w = World(g);
+        return p == null || c == null || w == null ? 0 : Edits.Lifespan(p, c.CultivationModel, w.WorldSeed);
+    }
+
+    public static void SetAge(GameBootstrap g, long years) => Edit(g, (p, c) => Edits.WithAge(p, years));
+
+    /// <summary>Returns the lifespan actually reached.</summary>
+    public static int SetLifespan(GameBootstrap g, long years)
+    {
+        int seed = World(g)?.WorldSeed ?? throw new InvalidOperationException("No game in progress.");
+        int applied = 0;
+        Edit(g, (p, c) => { var r = Edits.WithLifespan(p, c.CultivationModel, seed, years); applied = r.applied; return r.person; });
+        return applied;
+    }
+
+    public static string LocationName(GameBootstrap g, string id)
+    {
+        var maps = Content(g)?.CountyMaps;
+        if (maps != null)
+            foreach (var m in maps)
+                if (m?.Locations != null)
+                    foreach (var l in m.Locations)
+                        if (l.Id == id) return UiText.T(l.DisplayName ?? id, "");
+        return id;
+    }
+
+    public static string CurrentLocation(GameBootstrap g) => World(g)?.PlayerLocationId;
+
+    /// <summary>Every location in the counties of the current world: (id, name, county, type).</summary>
+    public static List<(string id, string name, string county, string type)> Locations(GameBootstrap g)
+    {
+        var list = new List<(string, string, string, string)>();
+        var w = World(g); var maps = Content(g)?.CountyMaps;
+        if (w == null || maps == null) return list;
+        var counties = w.CountyIds != null ? new HashSet<string>(w.CountyIds) : null;
+        foreach (var m in maps)
+        {
+            if (m?.Locations == null) continue;
+            if (counties != null && counties.Count > 0 && !counties.Contains(m.CountyId)) continue;
+            var county = UiText.T(m.DisplayName ?? m.CountyId ?? "", "");
+            foreach (var l in m.Locations)
+                if (!string.IsNullOrEmpty(l.Id)) list.Add((l.Id, UiText.T(l.DisplayName ?? l.Id, ""), county, l.Type ?? ""));
+        }
+        return list;
+    }
+
+    /// <summary>Instant teleport with no cost and no time passing: the game's own "place player" step, then the map view follows.</summary>
+    public static void Teleport(GameBootstrap g, string locationId)
+    {
+        if (string.IsNullOrEmpty(locationId)) throw new InvalidOperationException("Pick a destination first.");
+        if (World(g)?.PlayerCharacter == null) throw new InvalidOperationException("No game in progress (load or start a save first).");
+        Invoke(PlacePlayer, g, locationId);
+        Invoke(SetViewed, g, locationId);
+        Invoke(MarkUsed, g);
     }
 }
