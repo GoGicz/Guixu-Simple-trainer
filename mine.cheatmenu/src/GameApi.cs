@@ -360,4 +360,55 @@ internal static class GameApi
         Invoke(SetViewed, g, locationId);
         Invoke(MarkUsed, g);
     }
+
+    // ================================================================ v1.3
+
+    /// <summary>Every technique book with its status for the current character (learnable now / already known / refused and why), plus standalone arts.</summary>
+    public static List<Edits.BookStatus> Books(GameBootstrap g)
+    {
+        var list = new List<Edits.BookStatus>();
+        var p = Player(g); var c = Content(g);
+        if (p == null || c?.MethodBooks == null) return list;
+        foreach (var b in c.MethodBooks.All)
+            {
+                var st = Edits.StatusOf(p, c.CultivationModel, c.MethodBooks, b, UiText.T(b.Title ?? b.Id, ""));
+                list.Add(st with { Reason = UiText.T(st.Reason ?? "", "") });
+            }
+        if (c.CombatMethods != null)
+            foreach (var m in c.CombatMethods)
+                if (!m.InBook)
+                    list.Add(new Edits.BookStatus(m.Id, UiText.T(m.DisplayName ?? m.Id, ""), "standalone art", false, false, 0, "not checked here - the game decides when you press Learn"));
+        return list;
+    }
+
+    /// <summary>Current and maximum HP / focus exactly as the character sheet shows them.</summary>
+    public static (int vit, int vitCap, int foc, int focCap) Vitals(GameBootstrap g)
+    {
+        var v = Attributes(g);
+        if (v == null) return (0, 0, 0, 0);
+        return (v.Vitality, (int)Math.Round(v.VitalityCap?.Value ?? 0), v.Focus, (int)Math.Round(v.FocusCap?.Value ?? 0));
+    }
+
+    public static void SetVitals(GameBootstrap g, long? vitality, long? focus)
+    {
+        var (vit, vitCap, foc, focCap) = Vitals(g);
+        if (vitCap <= 0) throw new InvalidOperationException("Could not read your maximum HP yet.");
+        Edit(g, (p, c) => Edits.WithVitals(p, vitality, focus, vitCap, focCap, vit, foc));
+    }
+
+    public static void SetVitalsToMax(GameBootstrap g) => Edit(g, (p, c) => Edits.WithRefill(p));
+
+    public static bool KeepFull;
+    private static double _keepFullClock;
+
+    /// <summary>Called every frame; when the switch is on, tops HP and focus up about once a second if either is below maximum.</summary>
+    public static void KeepFullTick(GameBootstrap g, double delta)
+    {
+        if (!KeepFull) return;
+        _keepFullClock += delta;
+        if (_keepFullClock < 1.0) return;
+        _keepFullClock = 0;
+        var (vit, vitCap, foc, focCap) = Vitals(g);
+        if (vitCap > 0 && (vit < vitCap || foc < focCap)) SetVitalsToMax(g);
+    }
 }

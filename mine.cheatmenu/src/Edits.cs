@@ -1,4 +1,5 @@
 using Xgame.Application.World;
+using System.Linq;
 using Xgame.Domain.Content;
 using Xgame.Domain.Cultivation;
 using Xgame.Domain.Society;
@@ -197,5 +198,37 @@ public static class Edits
             person = person with { Longevity = new LongevityLedger(p.LongevitySourceIds, (int)bonus) };
         }
         return (person, LifespanModel.Of(person, model, worldSeed));
+    }
+
+    // ------------------------------------------------------------------ v1.3: current HP / focus
+
+    /// <summary>
+    /// Sets current vitality and/or focus (null = leave that one as it is) clamped to 0..cap. Vitality never goes below 1 so the character is not killed by a typo.
+    /// Caps come from the character sheet, so they include gear and modifiers.
+    /// </summary>
+    public static WorldCharacter WithVitals(WorldCharacter p, long? vitality, long? focus, int vitalityCap, int focusCap, int currentVitality, int currentFocus)
+    {
+        int v = vitality.HasValue ? (int)Math.Clamp(vitality.Value, 1, Math.Max(1, vitalityCap)) : currentVitality;
+        int f = focus.HasValue ? (int)Math.Clamp(focus.Value, 0, Math.Max(0, focusCap)) : currentFocus;
+        return p with { Vitals = new VitalsState(v, f) };
+    }
+
+    // ------------------------------------------------------------------ v1.3: which technique books can this character learn right now
+
+    public sealed record BookStatus(string Id, string Title, string Class, bool Known, bool Learnable, int Layer, string Reason);
+
+    /// <summary>Uses the game's own rules on a throw-away copy (nothing is committed): the same Grant call the built-in console makes.</summary>
+    public static BookStatus StatusOf(WorldCharacter p, CultivationModelDefinition model, MethodBookCatalogDefinition catalog, MethodBookDefinition book, string title)
+    {
+        bool known = BookLearning.IsKnown(p, book.Id);
+        if (known) return new BookStatus(book.Id, title, book.Class ?? "", true, false, BookLearning.LayerOf(p, book.Id), "already learned");
+        try
+        {
+            int rank = model.RealmRankOf(p.Realm);
+            int layer = Math.Max(1, BookLearning.LayerCeiling(p, catalog, book, rank, 0));
+            var r = BookLearning.Grant(p, catalog, book, layer, 0);
+            return new BookStatus(book.Id, title, book.Class ?? "", false, r.Accepted, layer, r.Accepted ? "" : (r.Reason ?? ""));
+        }
+        catch (Exception e) { return new BookStatus(book.Id, title, book.Class ?? "", false, false, 0, e.Message); }
     }
 }

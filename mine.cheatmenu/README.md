@@ -1,10 +1,10 @@
-# Cheat Menu (mine.cheatmenu) 1.2.1
+# Cheat Menu (mine.cheatmenu) 1.3.0
 
 An in-game cheat menu for Guixu Mortal Realm, built against game version **1.0.1**.
 Press **F8** in game to open or close it.
 
 ## Install
-1. Drag `mine.cheatmenu-1.2.1.zip` into the game window (or Mods > Installed > Install from file).
+1. Drag `mine.cheatmenu-1.3.0.zip` into the game window (or Mods > Installed > Install from file).
 2. Enable the mod. The game shows its normal "this mod contains code" warning; accept it.
 3. Load or start a save, press **F8**.
 
@@ -19,11 +19,13 @@ The DLL is already compiled in `code/`. To rebuild it yourself: install the .NET
 | Cultivation | Live display of each track as `points / requirement`. Type an exact value for the **main cultivation**, **body** or **spirit** track and press Set (for example 254 of 556). Values clamp to 0..requirement. "Fill bar" and "Zero" buttons, and "Fill every bar". Set realm (stage 1, points reset, HP/focus refilled, same as the built-in console). |
 | Stats | Extra "debug" bonus points for Might, Dao, Might Ward, Dao Ward, Crit, Crit Damage, Lifesteal, Status Resist, Swiftness. Shows on the character sheet and in battle. Master on/off switch and clear-all. Also percent boosts for **Insight** (study/cultivation efficiency), max HP and max focus, stored as a modifier labelled "Debug". |
 | Items | Every item listed up front. Filter by category, tier and name, pick a count, give. |
-| Techniques | Search by id or name, learn at the highest layer your realm allows. |
+| Techniques | All technique books listed up front. Show only what you can learn right now (uses the game's own rules), already learned, or everything; filter by type and name; learn at the highest layer your realm allows. |
 | Life | Set your current age and your maximum lifespan to an exact number of years. The game computes lifespan from realm and bonus years; the menu adjusts the bonus years to reach your number. |
 | Teleport | Every place in your world's counties, filterable. Instant, free, no time passes. |
 | Sect | Shows your sect, contribution points and missed-duty strikes. Set exactly, add (negative spends), quick buttons, clear duty strikes. |
 | Favor | Search people, see and set how much they like you (-350..350). |
+| Cultivation | (also) **Guaranteed breakthrough** switch: your breakthrough roll always passes while on (off at every game start). Requirements and the tribulation fight still apply. |
+| Stats | (also) set current HP and focus, fill to max, keep-full switch (off at every game start). |
 | Resources | (also) "Back up saves" copies your save folder to a timestamped `cheatmenu_backups` folder next to it. It only copies. |
 
 Notes on the cultivation tab:

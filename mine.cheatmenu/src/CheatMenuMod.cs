@@ -17,7 +17,8 @@ public static class CheatMenuMod
         {
             var harmony = new Harmony(context.ModId);
             harmony.PatchAll(typeof(CheatMenuMod).Assembly);
-            DebugBonuses.Install(harmony); // optional hook; reports its own failure instead of throwing
+            DebugBonuses.Install(harmony); // optional hooks; each reports its own failure instead of throwing
+            BreakthroughCheat.Install(harmony);
             GD.Print($"[CheatMenu] loaded. Press {Hotkey} in game to open the menu.");
         }
         catch (Exception e)
@@ -52,6 +53,7 @@ internal static class MenuController
         try
         {
             DebugBonuses.PlayerId = GameApi.World(instance)?.PlayerPersonId;
+            GameApi.KeepFullTick(instance, delta);
             bool down = Input.IsKeyPressed(CheatMenuMod.Hotkey);
             if (down && !_keyWasDown) Toggle(instance);
             _keyWasDown = down;

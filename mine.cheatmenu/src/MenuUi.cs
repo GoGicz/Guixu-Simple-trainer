@@ -23,9 +23,9 @@ internal sealed class MenuUi : IDisposable
     private readonly Dictionary<string, Label> _trackLabels = new();
     private readonly Dictionary<string, LineEdit> _trackInputs = new();
 
-    private LineEdit _itemCount, _artSearch, _realmSearch, _stoneInput;
+    private LineEdit _itemCount, _realmSearch, _stoneInput;
     private ItemList _itemList, _artList, _realmList;
-    private List<DebugConsoleEntry> _artHits = new(), _realmHits = new();
+    private List<DebugConsoleEntry> _realmHits = new();
 
     // items browser
     private OptionButton _catBox, _tierBox;
@@ -39,6 +39,14 @@ internal sealed class MenuUi : IDisposable
     private readonly Dictionary<string, Label> _pctLabels = new();
     private readonly Dictionary<string, LineEdit> _pctInputs = new();
     private Label _hookLabel, _bonusState;
+
+    // techniques browser, breakthrough, vitals
+    private OptionButton _artClassBox, _artModeBox;
+    private LineEdit _artFilter, _vitInput, _focInput;
+    private List<Edits.BookStatus> _books = new();
+    private List<Edits.BookStatus> _bookRows = new();
+    private Label _btLabel, _vitLabel;
+    private bool _booksReady;
 
     // life / teleport
     private Label _lifeLabel, _whereLabel;
@@ -255,6 +263,16 @@ internal sealed class MenuUi : IDisposable
         })));
 
         page.AddChild(new HSeparator());
+        _btLabel = MakeLabel("", wrap: true);
+        page.AddChild(Row(MakeButton("Guaranteed breakthrough: on / off", () =>
+        {
+            BreakthroughCheat.Enabled = !BreakthroughCheat.Enabled;
+            if (BreakthroughCheat.Enabled) GameApi.MarkUsedNow(_g);
+            RefreshBreakthroughLabel();
+        }), _btLabel));
+        page.AddChild(MakeLabel("While on, your breakthrough success roll always passes (the game normally caps it at 95%). Requirements such as a full bar, experience, elements or injuries still apply, and the tribulation fight itself is not skipped. Off every time the game starts.", UiType.Tier.Caption, wrap: true));
+
+        page.AddChild(new HSeparator());
         page.AddChild(MakeLabel("Set realm  (like the built-in console: goes to stage 1 of that realm, points reset to 0, HP and focus refilled):",
             wrap: true));
 
@@ -353,15 +371,75 @@ internal sealed class MenuUi : IDisposable
     private Control BuildTechniquesTab()
     {
         var page = Page("Techniques");
-        _artSearch = MakeEdit("technique / book id or name", "", 260);
-        _artSearch.TextSubmitted += _ => Safe(SearchArts);
+        _artClassBox = Style(new OptionButton { CustomMinimumSize = new Vector2(190, 0) });
+        _artModeBox = Style(new OptionButton { CustomMinimumSize = new Vector2(200, 0) });
+        _artModeBox.AddItem("Learnable right now");
+        _artModeBox.AddItem("Everything");
+        _artModeBox.AddItem("Already learned");
+        _artClassBox.ItemSelected += _ => Safe(RebuildBooks);
+        _artModeBox.ItemSelected += _ => Safe(RebuildBooks);
+        _artFilter = MakeEdit("filter by name or id", "", 240);
+        _artFilter.TextChanged += _ => Safe(RebuildBooks);
         _artList = NewList(400);
 
-        page.AddChild(Row(_artSearch, MakeButton("Search", () => Safe(SearchArts)),
-            MakeButton("Learn selected", () => Safe(() => ApplySelected(_artList, _artHits, GameApi.Learn)))));
-        page.AddChild(MakeLabel("Learns at the highest layer your current realm allows (same as the built-in console).", UiType.Tier.Caption, wrap: true));
+        page.AddChild(Row(MakeLabel("Show:"), _artModeBox, MakeLabel("Type:"), _artClassBox, _artFilter));
+        page.AddChild(Row(MakeButton("Learn selected", () => Safe(LearnSelectedBook)),
+            MakeButton("Refresh list", () => Safe(() => { _booksReady = false; EnsureBooks(); }))));
+        page.AddChild(MakeLabel("\"Learnable right now\" uses the game's own rules on your current character. Learns at the highest layer your realm allows (same as the built-in console). Standalone arts cannot be pre-checked, so they only appear under Everything.", UiType.Tier.Caption, wrap: true));
         page.AddChild(_artList);
         return page;
+    }
+
+    private void EnsureBooks()
+    {
+        if (_booksReady || _artClassBox == null) return;
+        var list = GameApi.Books(_g);
+        if (list.Count == 0) return;
+        _books = list;
+        var keep = _artClassBox.Selected > 0 ? _artClassBox.GetItemText(_artClassBox.Selected) : null;
+        _artClassBox.Clear();
+        _artClassBox.AddItem("All types");
+        foreach (var c in _books.Select(x => x.Class).Distinct().OrderBy(x => x)) _artClassBox.AddItem(c);
+        if (keep != null) for (int i = 0; i < _artClassBox.ItemCount; i++) if (_artClassBox.GetItemText(i) == keep) _artClassBox.Select(i);
+        _booksReady = true;
+        RebuildBooks();
+    }
+
+    private void RebuildBooks()
+    {
+        if (_artList == null || !_booksReady) return;
+        string cls = _artClassBox.Selected > 0 ? _artClassBox.GetItemText(_artClassBox.Selected) : null;
+        int mode = _artModeBox.Selected;
+        var q = (_artFilter.Text ?? "").Trim();
+        _bookRows = _books.Where(b =>
+                (cls == null || b.Class == cls) &&
+                (mode == 1 || (mode == 0 && b.Learnable) || (mode == 2 && b.Known)) &&
+                (q.Length == 0 || b.Id.Contains(q, StringComparison.OrdinalIgnoreCase) || b.Title.Contains(q, StringComparison.OrdinalIgnoreCase)))
+            .OrderBy(b => b.Class).ThenBy(b => b.Title).Take(1500).ToList();
+        _artList.Clear();
+        foreach (var b in _bookRows)
+        {
+            string state = b.Known ? $"learned (layer {b.Layer})" : b.Learnable ? $"learnable (up to layer {b.Layer})" : "cannot learn: " + b.Reason;
+            _artList.AddItem($"{b.Title}    [{b.Class}]    {state}    {b.Id}");
+        }
+        SetStatus($"{_bookRows.Count} technique(s).", true);
+    }
+
+    private void LearnSelectedBook()
+    {
+        var sel = _artList.GetSelectedItems();
+        if (sel.Length == 0 || sel[0] < 0 || sel[0] >= _bookRows.Count) throw new InvalidOperationException("Select a technique in the list first.");
+        var b = _bookRows[sel[0]];
+        var (ok, message) = GameApi.Learn(_g, b.Id);
+        SetStatus(message, ok);
+        if (ok) { _booksReady = false; EnsureBooks(); }
+    }
+
+    private void RefreshBreakthroughLabel()
+    {
+        if (_btLabel == null) return;
+        _btLabel.Text = (BreakthroughCheat.Enabled ? "Guaranteed breakthrough: ON" : "Guaranteed breakthrough: off")
+                        + (BreakthroughCheat.HookOk ? "" : "   (hook not installed: " + BreakthroughCheat.HookError + ")");
     }
 
     private static readonly (string key, string label, Func<CharacterAttributeView, double> read)[] SheetStats =
@@ -406,6 +484,24 @@ internal sealed class MenuUi : IDisposable
                 SetStatus(DebugBonuses.Enabled ? "Stat bonuses are ON." : "Stat bonuses are OFF (character is vanilla again).", true);
             }),
             MakeButton("Clear all stat bonuses", () => { DebugBonuses.ClearAll(); SetStatus("All stat bonuses removed.", true); })));
+        inner.AddChild(new HSeparator());
+        _vitLabel = MakeLabel("", wrap: true);
+        _vitInput = MakeEdit("HP now", "0", 110);
+        _focInput = MakeEdit("focus now", "0", 110);
+        inner.AddChild(_vitLabel);
+        inner.AddChild(Row(MakeLabel("HP:"), _vitInput,
+            MakeButton("Set HP", () => { long v = ReadNumber(_vitInput); GameApi.SetVitals(_g, v, null); SetStatus($"HP set to {v} (limited to your maximum).", true); }),
+            MakeLabel("Focus (mana):"), _focInput,
+            MakeButton("Set focus", () => { long v = ReadNumber(_focInput); GameApi.SetVitals(_g, null, v); SetStatus($"Focus set to {v} (limited to your maximum).", true); })));
+        inner.AddChild(Row(
+            MakeButton("Fill HP and focus to max", () => { GameApi.SetVitalsToMax(_g); SetStatus("HP and focus filled.", true); }),
+            MakeButton("Keep HP and focus full: on / off", () =>
+            {
+                GameApi.KeepFull = !GameApi.KeepFull;
+                if (GameApi.KeepFull) GameApi.MarkUsedNow(_g);
+                SetStatus(GameApi.KeepFull ? "Keep-full is ON (tops up about once a second)." : "Keep-full is off.", true);
+            })));
+        inner.AddChild(MakeLabel("Current values only; for a bigger maximum use the Max HP / Max focus percent boosts below. Keep-full is off at every game start; do not leave it on during loading screens.", UiType.Tier.Caption, wrap: true));
         inner.AddChild(new HSeparator());
 
         foreach (var (key, label, _) in SheetStats)
@@ -599,7 +695,6 @@ internal sealed class MenuUi : IDisposable
         return value;
     }
 
-    private void SearchArts() => Fill(_artList, ref _artHits, GameApi.SearchArts(_g, _artSearch.Text));
     private void SearchRealms() => Fill(_realmList, ref _realmHits, GameApi.SearchRealms(_g, _realmSearch.Text));
 
     private void Fill(ItemList list, ref List<DebugConsoleEntry> store, List<DebugConsoleEntry> hits)
@@ -680,6 +775,8 @@ internal sealed class MenuUi : IDisposable
         }
 
         RefreshStats(p);
+        RefreshVitals();
+        RefreshBreakthroughLabel();
         RefreshSect();
         RefreshLife(p);
     }
@@ -708,6 +805,13 @@ internal sealed class MenuUi : IDisposable
         }
     }
 
+    private void RefreshVitals()
+    {
+        if (_vitLabel == null) return;
+        var (vit, vitCap, foc, focCap) = GameApi.Vitals(_g);
+        _vitLabel.Text = $"HP: {vit:N0} / {vitCap:N0}        Focus: {foc:N0} / {focCap:N0}        Keep-full: {(GameApi.KeepFull ? "ON" : "off")}";
+    }
+
     private void RefreshSect()
     {
         if (_sectLabel == null) return;
@@ -733,6 +837,7 @@ internal sealed class MenuUi : IDisposable
         var c = GameApi.Content(_g);
         if (p == null || c == null || _stoneInput == null) return;
         EnsureItems();
+        EnsureBooks();
         _ageInput.Text = p.AgeYears.ToString();
         _lifeInput.Text = GameApi.Lifespan(_g).ToString();
         _allPlaces = GameApi.Locations(_g); RebuildPlaces();
