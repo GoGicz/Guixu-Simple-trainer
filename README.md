@@ -51,7 +51,7 @@ The DLL is already compiled in `code/`. To rebuild it yourself: install the .NET
 ## Limits and warnings
 - Using the menu flags the save as "debug console used". Code mods also disable achievements and use the modded-save side.
 - Do not use it during a battle, a loading screen or a time-skip. The game may overwrite the change.
-- Game updates can break code mods. The manifest says 1.0.1; rebuild or ask for an update after a patch.
+- Game updates can break code mods. The manifest says 1.1.0; rebuild or ask for an update after a patch.
 - Stat bonuses are kept in `cheatmenu_bonuses.json` in the game's user folder (not in the save) and apply to whichever save you load. Switch them off in the Stats tab, or delete that file, and the character is vanilla again.
 - Insight is added to your base Insight, so +200 means roughly triple rate; it does not scale fixed one-off rewards.
 - Problems? Look for lines starting with `[CheatMenu]` in the game log. Mod-page errors E-4001 to E-4003 are explained in the manual (chapter 40).
