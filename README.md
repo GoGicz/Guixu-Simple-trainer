@@ -1,6 +1,6 @@
 **Guixu-Simple-trainer**
 
-**built for game version "1.0.1".**
+**built for game version "1.1.0".**
 
 *Simple trainer menu for guixu cultivation: mortal realm which has these options:*
 
@@ -29,10 +29,10 @@
 
 ## **How to use and Install:**
 
-1. Drag `mine.cheatmenu-1.3.0.zip` into the game window (or Mods > Installed > Install from file).
+1. Drag `mine.cheatmenu-1.3.1.zip` into the game window (or Mods > Installed > Install from file).
 2. Enable the mod. The game shows its normal "this mod contains code" warning; accept it.
 3. Load or start a save, press **F8**.
-4. Alternatively you can also just unzip `mine.cheatmenu-1.3.0.zip` to a folder and then drag it to the **"mods"** folder in the game directory (next to your .exe), create one if you don't have one yet.
+4. Alternatively you can also just unzip `mine.cheatmenu-1.3.1.zip` to a folder and then drag it to the **"mods"** folder in the game directory (next to your .exe), create one if you don't have one yet.
 
 **Example of the mod structure in the game directory:**
 
