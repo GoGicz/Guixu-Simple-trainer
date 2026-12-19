@@ -29,6 +29,10 @@
 
 ## **How to use and Install:**
 
+ You can either download automatically using the mod from steam: https://steamcommunity.com/sharedfiles/filedetails/?id=3858673088
+
+**OR**
+
 1. Drag `mine.cheatmenu-1.3.1.zip` into the game window (or Mods > Installed > Install from file).
 2. Enable the mod. The game shows its normal "this mod contains code" warning; accept it.
 3. Load or start a save, press **F8**.
