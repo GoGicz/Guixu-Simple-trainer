@@ -1,10 +1,10 @@
-# Cheat Menu (mine.cheatmenu) 1.3.0
+# Cheat Menu (mine.cheatmenu) 1.3.1
 
-An in-game cheat menu for Guixu Mortal Realm, built against game version **1.0.1**.
+An in-game cheat menu for Guixu Mortal Realm, built against game version **1.1.0**.
 Press **F8** in game to open or close it.
 
 ## Install
-1. Drag `mine.cheatmenu-1.3.0.zip` into the game window (or Mods > Installed > Install from file).
+1. Drag `mine.cheatmenu-1.3.1.zip` into the game window (or Mods > Installed > Install from file).
 2. Enable the mod. The game shows its normal "this mod contains code" warning; accept it.
 3. Load or start a save, press **F8**.
 
@@ -41,7 +41,7 @@ Notes on the cultivation tab:
 ## Limits and warnings
 - Using the menu flags the save as "debug console used". Code mods also disable achievements and use the modded-save side.
 - Do not use it during a battle, a loading screen or a time-skip. The game may overwrite the change.
-- Game updates can break code mods. The manifest says 1.0.1; rebuild or ask for an update after a patch.
+- Game updates can break code mods. The manifest says 1.1.0; rebuild or ask for an update after a patch.
 - Stat bonuses are kept in `cheatmenu_bonuses.json` in the game's user folder (not in the save) and apply to whichever save you load. Switch them off in the Stats tab, or delete that file, and the character is vanilla again.
 - Insight is added to your base Insight, so +200 means roughly triple rate; it does not scale fixed one-off rewards.
 - Not included yet: god mode, time skip, setting the stage number directly, sect rank changes. Teleport skips travel events and arrival scenes on purpose.

@@ -3,8 +3,8 @@
   "name": "Cheat Menu",
   "nameEn": "Cheat Menu",
   "author": "me",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "In-game cheat menu (press F8): spirit stones, refill HP/focus, set exact cultivation / body / spirit bar values, give items, learn techniques, set realm, edit character stats / Insight / HP / focus with debug bonuses, sect contribution, NPC favor, item browser by category, save backup, set age and maximum lifespan, teleport anywhere, learnable-technique browser, guaranteed breakthrough switch, set current HP and focus. Code mod: needs the game's code-mod warning accepted; saves become modded saves and do not unlock achievements.",
-  "gameVersion": "1.0.1",
+  "gameVersion": "1.1.0",
   "dependencies": []
 }
