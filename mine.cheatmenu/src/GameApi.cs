@@ -100,6 +100,19 @@ internal static class GameApi
         Invoke(MarkUsed, g);
     }
 
+    public static int ClearKarma(GameBootstrap g)
+    {
+        var date = World(g)?.CurrentDate ?? throw new InvalidOperationException("No game in progress.");
+        Edit(g, (player, _) => Edits.WithKarmaCleared(player, date));
+        return Player(g).Karma;
+    }
+
+    public static int ClearKillKarma(GameBootstrap g)
+    {
+        Edit(g, (player, _) => Edits.WithKillKarmaCleared(player));
+        return Player(g).Karma;
+    }
+
     private static object Invoke(MethodInfo m, object target, params object[] args)
     {
         try { return m.Invoke(target, args); }

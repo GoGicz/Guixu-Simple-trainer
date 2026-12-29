@@ -18,6 +18,42 @@ public static class Edits
     public const string Spirit = "spirit";
     public const int StoneCap = 2_000_000_000;
 
+    private const string KarmaCreditSource = "Cheat Menu: kill karma credit";
+
+    public static WorldCharacter WithKarmaCleared(WorldCharacter player, WorldDate date)
+    {
+        var entries = new List<KarmaEntry>();
+        foreach (var entry in player.KarmaLedger)
+        {
+            if (IsKarmaCredit(entry)) continue;
+            if (IsKillKarma(entry) || entry.Amount <= 0)
+                entries.Add(entry);
+            else if (entry.SwordBorne > 0)
+                entries.Add(entry.PaidDown(0));
+        }
+
+        // Keep the original kill amounts visible in the game's tooltip.
+        int remaining = entries.Sum(entry => entry.Amount);
+        if (remaining > 0)
+            entries.Add(KarmaEntry.Charge(player.PersonId, KarmaCreditSource, -remaining, date));
+
+        return player with { KarmaEntries = entries.Count == 0 ? null : entries.ToArray() };
+    }
+
+    public static WorldCharacter WithKillKarmaCleared(WorldCharacter player)
+    {
+        var entries = player.KarmaLedger.Where(entry => !IsKillKarma(entry) && !IsKarmaCredit(entry)).ToArray();
+        return player with { KarmaEntries = entries.Length == 0 ? null : entries };
+    }
+
+    private static bool IsKarmaCredit(KarmaEntry entry) =>
+        entry.Amount < 0 && string.IsNullOrEmpty(entry.Toward) && entry.Source == KarmaCreditSource;
+
+    // Normal kills can be settleable, and story kills can lack a target ID.
+    private static bool IsKillKarma(KarmaEntry entry) =>
+        entry.Indelible || entry.Source?.Contains('杀') == true ||
+        entry.Source?.StartsWith("夺舍", StringComparison.Ordinal) == true;
+
     /// <summary>Clamps to 0..required. required == int.MaxValue means "no finite requirement".</summary>
     public static int Cap(long value, int required)
     {

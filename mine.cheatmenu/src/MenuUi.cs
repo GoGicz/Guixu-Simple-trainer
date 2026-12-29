@@ -19,7 +19,7 @@ internal sealed class MenuUi : IDisposable
     private readonly CanvasLayer _layer = new() { Layer = 100, Visible = false };
 
     private Label _status;
-    private Label _stones;
+    private Label _stones, _karma;
     private readonly Dictionary<string, Label> _trackLabels = new();
     private readonly Dictionary<string, LineEdit> _trackInputs = new();
 
@@ -192,6 +192,7 @@ internal sealed class MenuUi : IDisposable
             tabs.AddChild(BuildTeleportTab());
             tabs.AddChild(BuildSectTab());
             tabs.AddChild(BuildFavorTab());
+            tabs.AddChild(BuildKarmaTab());
             root.AddChild(tabs);
         }
 
@@ -199,6 +200,35 @@ internal sealed class MenuUi : IDisposable
         root.AddChild(_status);
 
         _layer.AddChild(panel);
+    }
+
+    private Control BuildKarmaTab()
+    {
+        var page = Page("Karma");
+        _karma = MakeLabel("Current karma: -");
+        page.AddChild(_karma);
+
+        const string clear = "Clear Karma, Keep Kill Records";
+        const string clearKills = "Clear Kill Karma";
+        page.AddChild(Row(
+            KarmaAction(clear, "Clears ordinary Karma and credits any remaining kill Karma to bring the total to 0. Kill entries stay visible.", GameApi.ClearKarma),
+            KarmaAction(clearKills, "Removes kill entries and the mod’s credit. Other Karma and life history stay intact.", GameApi.ClearKillKarma)));
+        return page;
+    }
+
+    private Control KarmaAction(string title, string explanation, Func<GameBootstrap, int> apply)
+    {
+        var column = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        var dialog = new ConfirmationDialog { Title = title, DialogText = explanation };
+        column.AddChild(dialog);
+        dialog.Confirmed += () => Safe(() => SetStatus($"{title} applied. Karma is now {apply(_g):N0}.", true));
+        column.AddChild(MakeButton(title, () =>
+        {
+            if (GameApi.Player(_g) == null) throw new InvalidOperationException("Load or start a save first.");
+            dialog.PopupCentered();
+        }));
+        column.AddChild(MakeLabel(explanation, UiType.Tier.Caption, wrap: true, width: 340));
+        return column;
     }
 
     private Control BuildResourcesTab()
@@ -754,11 +784,13 @@ internal sealed class MenuUi : IDisposable
         if (p == null || c == null)
         {
             _stones.Text = "No game in progress.";
+            _karma.Text = "Current karma: -";
             foreach (var l in _trackLabels.Values) l.Text = "-";
             return;
         }
 
         _stones.Text = $"Spirit stones: {p.SpiritStones:N0}";
+        _karma.Text = $"Current karma: {p.Karma:N0}";
 
         _trackLabels[GameApi.Main].Text = (GameApi.BodyIsMain(p) ? "Body (your main track)" : "Main cultivation") +
             $":  {GameApi.StageText(c, p.Realm, p.RealmStage)}    {p.CultivationPoints:N0} / {Req(GameApi.Required(p, c, GameApi.Main))}";

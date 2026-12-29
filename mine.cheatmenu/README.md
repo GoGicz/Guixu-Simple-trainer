@@ -1,10 +1,10 @@
-# Cheat Menu (mine.cheatmenu) 1.3.2
+# Cheat Menu (mine.cheatmenu) 1.4.0
 
 An in-game cheat menu for Guixu Mortal Realm, tested on game version **2.1.1**.
 Press **F8** in game to open or close it.
 
 ## Install
-1. Drag `mine.cheatmenu-1.3.2.zip` into the game window (or Mods > Installed > Install from file).
+1. Drag `mine.cheatmenu-1.4.0.zip` into the game window (or Mods > Installed > Install from file).
 2. Enable the mod. The game shows its normal "this mod contains code" warning; accept it.
 3. Load or start a save, press **F8**.
 
@@ -27,6 +27,13 @@ The DLL is already compiled in `code/`. To rebuild it yourself: install the .NET
 | Cultivation | (also) **Guaranteed breakthrough** switch: your breakthrough roll always passes while on (off at every game start). Requirements and the tribulation fight still apply. |
 | Stats | (also) set current HP and focus, fill to max, keep-full switch (off at every game start). |
 | Resources | (also) "Back up saves" copies your save folder to a timestamped `cheatmenu_backups` folder next to it. It only copies. |
+| Karma | Clear active Karma while preserving kill ledger entries, or clear kill Karma separately. Both actions ask for confirmation. |
+
+Karma options:
+
+- **Clear Karma, Keep Kill Records** clears ordinary positive Karma and adds a credit for any remaining Karma. The total reaches 0 while the kill entries and their amounts remain in the tooltip. Existing reductions and Rootless sword debt are preserved.
+- **Clear Kill Karma** removes kill entries and the mod credit. Other ledger entries and your character's life history are preserved.
+- If an in-game action later changes kill Karma, use the first option again to recalculate the credit or the second to remove it with the kill entries.
 
 Notes on the cultivation tab:
 - The right-hand number is the game's own requirement, so it changes with realm, stage and spiritual roots.
