@@ -14,6 +14,7 @@
 - **Techniques, Search by id or name, learn at the highest layer your realm allows.**
 - **Modify your current age and maximum lifespan**
 - **Teleport anywhere for free and instantly**
+- **Clear ordinary Karma and kill Karma separately**
 
 **Example**
   <img width="1920" height="1080" alt="obrazek" src="https://github.com/user-attachments/assets/f01256c6-7f33-414d-b89d-5aa16967e2bd" />
@@ -33,10 +34,10 @@
 
 **OR**
 
-1. Drag `mine.cheatmenu-1.3.2.zip` into the game window (or Mods > Installed > Install from file).
+1. Drag `mine.cheatmenu-1.4.0.zip` into the game window (or Mods > Installed > Install from file).
 2. Enable the mod. The game shows its normal "this mod contains code" warning; accept it.
 3. Load or start a save, press **F8**.
-4. Alternatively you can also just unzip `mine.cheatmenu-1.3.2.zip` to a folder and then drag it to the **"mods"** folder in the game directory (next to your .exe), create one if you don't have one yet.
+4. Alternatively you can also just unzip `mine.cheatmenu-1.4.0.zip` to a folder and then drag it to the **"mods"** folder in the game directory (next to your .exe), create one if you don't have one yet.
 
 **Example of the mod structure in the game directory:**
 
@@ -46,6 +47,8 @@
 The DLL is already compiled in `code/`. To rebuild it yourself: install the .NET 8 SDK, then run
 `dotnet build` inside `src/` (the project expects the mod to sit at `<game>/mods/mine.cheatmenu/`; otherwise add
 `-p:GameBin="<path to data_Xgame_windows_x86_64>/"`).
+
+The Karma tab keeps the two actions separate. **Clear Karma, Keep Kill Records** sets active Karma to 0 with a credit while keeping kill entries visible. **Clear Kill Karma** removes the kill entries and the mod credit while preserving other Karma and your life history.
 
 ## How it works (so you can trust it)
 - Items, techniques and realm use the game's **own debug-console functions**, called the same way the console calls them.
