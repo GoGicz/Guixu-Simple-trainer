@@ -20,6 +20,11 @@ internal sealed class MenuUi : IDisposable
 
     private Label _status;
     private Label _stones, _karma;
+    private Label _craftGrade, _craftAptitude;
+    private LineEdit _craftGradeInput, _craftAptitudeInput;
+    private OptionButton _craftPicker;
+    private CraftModelDefinition _craftModel;
+    private string[] _craftIds = Array.Empty<string>();
     private readonly Dictionary<string, Label> _trackLabels = new();
     private readonly Dictionary<string, LineEdit> _trackInputs = new();
 
@@ -193,6 +198,7 @@ internal sealed class MenuUi : IDisposable
             tabs.AddChild(BuildSectTab());
             tabs.AddChild(BuildFavorTab());
             tabs.AddChild(BuildKarmaTab());
+            tabs.AddChild(BuildCraftsTab());
             root.AddChild(tabs);
         }
 
@@ -200,6 +206,74 @@ internal sealed class MenuUi : IDisposable
         root.AddChild(_status);
 
         _layer.AddChild(panel);
+    }
+
+    private Control BuildCraftsTab()
+    {
+        var page = Page("Crafts");
+        _craftPicker = Style(new OptionButton());
+        _craftPicker.ItemSelected += _ =>
+        {
+            _craftGradeInput.Clear();
+            _craftAptitudeInput.Clear();
+            RefreshLive();
+        };
+        page.AddChild(Row(MakeLabel("Craft"), _craftPicker));
+
+        _craftGrade = MakeLabel("Grade: -");
+        _craftAptitude = MakeLabel("Aptitude: -");
+        _craftGradeInput = MakeEdit("Grade");
+        _craftAptitudeInput = MakeEdit("Aptitude");
+        page.AddChild(Row(_craftGrade, _craftGradeInput, MakeButton("Set grade", () =>
+        {
+            int grade = GameApi.SetCraftGrade(_g, SelectedCraftId(), ReadNumber(_craftGradeInput));
+            _craftGradeInput.Text = grade.ToString();
+            SetStatus($"Craft grade set to {grade}.", true);
+        })));
+        page.AddChild(Row(_craftAptitude, _craftAptitudeInput, MakeButton("Set aptitude", () =>
+        {
+            int aptitude = GameApi.SetCraftAptitude(_g, SelectedCraftId(), ReadNumber(_craftAptitudeInput));
+            _craftAptitudeInput.Text = aptitude.ToString();
+            SetStatus($"Craft aptitude set to {aptitude}.", true);
+        })));
+        page.AddChild(MakeLabel("Changing grade resets practice for the selected craft. Higher grades may unlock recipes and items early.",
+            UiType.Tier.Caption, wrap: true));
+        return page;
+    }
+
+    private string SelectedCraftId()
+    {
+        int selected = _craftPicker.Selected;
+        if (selected < 0 || selected >= _craftIds.Length)
+            throw new InvalidOperationException("Load a save and choose a craft first.");
+        return _craftIds[selected];
+    }
+
+    private void RefreshCrafts(Xgame.Domain.World.WorldCharacter player, CraftModelDefinition model)
+    {
+        if (!ReferenceEquals(_craftModel, model))
+        {
+            _craftModel = model;
+            _craftIds = model?.PlayerCrafts.Select(craft => craft.Id).ToArray() ?? Array.Empty<string>();
+            _craftPicker.Clear();
+            foreach (string id in _craftIds)
+                _craftPicker.AddItem(UiText.T(id, ""));
+            _craftPicker.Disabled = _craftIds.Length == 0;
+            if (_craftIds.Length > 0) _craftPicker.Select(0);
+            _craftGradeInput.Clear();
+            _craftAptitudeInput.Clear();
+        }
+
+        if (player == null || _craftPicker.Selected < 0)
+        {
+            _craftGrade.Text = "Grade: -";
+            _craftAptitude.Text = "Aptitude: -";
+            return;
+        }
+
+        string craftId = SelectedCraftId();
+        _craftGrade.Text = $"Grade: {player.Crafts?.TierOf(craftId) ?? 0} / {model.MaxTier}";
+        _craftAptitude.Text = $"Aptitude: {CraftAptitudeRules.Of(player, craftId)} / {CraftAptitudeRules.Max}";
     }
 
     private Control BuildKarmaTab()
@@ -785,12 +859,14 @@ internal sealed class MenuUi : IDisposable
         {
             _stones.Text = "No game in progress.";
             _karma.Text = "Current karma: -";
+            RefreshCrafts(null, null);
             foreach (var l in _trackLabels.Values) l.Text = "-";
             return;
         }
 
         _stones.Text = $"Spirit stones: {p.SpiritStones:N0}";
         _karma.Text = $"Current karma: {p.Karma:N0}";
+        RefreshCrafts(p, c.CraftModel);
 
         _trackLabels[GameApi.Main].Text = (GameApi.BodyIsMain(p) ? "Body (your main track)" : "Main cultivation") +
             $":  {GameApi.StageText(c, p.Realm, p.RealmStage)}    {p.CultivationPoints:N0} / {Req(GameApi.Required(p, c, GameApi.Main))}";

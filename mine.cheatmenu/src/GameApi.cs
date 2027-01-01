@@ -100,6 +100,18 @@ internal static class GameApi
         Invoke(MarkUsed, g);
     }
 
+    public static int SetCraftGrade(GameBootstrap g, string craftId, long value)
+    {
+        Edit(g, (player, content) => Edits.WithCraftGrade(player, content.CraftModel, craftId, value));
+        return Player(g).Crafts?.TierOf(craftId) ?? 0;
+    }
+
+    public static int SetCraftAptitude(GameBootstrap g, string craftId, long value)
+    {
+        Edit(g, (player, content) => Edits.WithCraftAptitude(player, content.CraftModel, craftId, value));
+        return CraftAptitudeRules.Of(Player(g), craftId);
+    }
+
     public static int ClearKarma(GameBootstrap g)
     {
         var date = World(g)?.CurrentDate ?? throw new InvalidOperationException("No game in progress.");

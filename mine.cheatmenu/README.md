@@ -1,10 +1,10 @@
-# Cheat Menu (mine.cheatmenu) 1.4.0
+# Cheat Menu (mine.cheatmenu) 1.5.0
 
-An in-game cheat menu for Guixu Mortal Realm, tested on game version **2.1.1**.
+An in-game cheat menu for Guixu Mortal Realm, tested on game version **2.2.3**.
 Press **F8** in game to open or close it.
 
 ## Install
-1. Drag `mine.cheatmenu-1.4.0.zip` into the game window (or Mods > Installed > Install from file).
+1. Drag `mine.cheatmenu-1.5.0.zip` into the game window (or Mods > Installed > Install from file).
 2. Enable the mod. The game shows its normal "this mod contains code" warning; accept it.
 3. Load or start a save, press **F8**.
 
@@ -28,6 +28,7 @@ The DLL is already compiled in `code/`. To rebuild it yourself: install the .NET
 | Stats | (also) set current HP and focus, fill to max, keep-full switch (off at every game start). |
 | Resources | (also) "Back up saves" copies your save folder to a timestamped `cheatmenu_backups` folder next to it. It only copies. |
 | Karma | Clear active Karma while preserving kill ledger entries, or clear kill Karma separately. Both actions ask for confirmation. |
+| Crafts | Select any player craft, including Alchemy, and set its grade or aptitude independently. Changing grade clears practice for that craft. Higher grades may unlock recipes and items early. |
 
 Karma options:
 
@@ -48,7 +49,7 @@ Notes on the cultivation tab:
 ## Limits and warnings
 - Using the menu flags the save as "debug console used". Code mods also disable achievements and use the modded-save side.
 - Do not use it during a battle, a loading screen or a time-skip. The game may overwrite the change.
-- Game updates can break code mods. The manifest targets 2.1.1. Compatibility should be checked after future patches.
+- Game updates can break code mods. The manifest targets 2.2.3. Compatibility should be checked after future patches.
 - Stat bonuses are kept in `cheatmenu_bonuses.json` in the game's user folder (not in the save) and apply to whichever save you load. Switch them off in the Stats tab, or delete that file, and the character is vanilla again.
 - Insight is added to your base Insight, so +200 means roughly triple rate; it does not scale fixed one-off rewards.
 - Not included yet: god mode, time skip, setting the stage number directly, sect rank changes. Teleport skips travel events and arrival scenes on purpose.

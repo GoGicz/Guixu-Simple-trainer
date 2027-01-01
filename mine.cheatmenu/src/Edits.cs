@@ -1,3 +1,4 @@
+using Xgame.Application.Characters;
 using Xgame.Application.World;
 using System.Linq;
 using Xgame.Domain.Content;
@@ -17,6 +18,39 @@ public static class Edits
     public const string Body = "body";
     public const string Spirit = "spirit";
     public const int StoneCap = 2_000_000_000;
+
+    public static WorldCharacter WithCraftGrade(WorldCharacter player, CraftModelDefinition model, string craftId, long value)
+    {
+        RequirePlayerCraft(model, craftId);
+        int grade = (int)Math.Clamp(value, 0, model.MaxTier);
+        var crafts = player.Crafts ?? CraftState.Empty;
+        if (crafts.TierOf(craftId) == grade) return player;
+
+        var tiers = new Dictionary<string, int>(crafts.Tiers ?? new Dictionary<string, int>(), StringComparer.Ordinal);
+        var practice = new Dictionary<string, int>(crafts.Practice ?? new Dictionary<string, int>(), StringComparer.Ordinal);
+        var remainders = new Dictionary<string, double>(crafts.PracticeRemainders ?? new Dictionary<string, double>(), StringComparer.Ordinal);
+        tiers[craftId] = grade;
+        practice.Remove(craftId);
+        remainders.Remove(craftId);
+        return player with { Crafts = crafts with { Tiers = tiers, Practice = practice, PracticeRemainders = remainders } };
+    }
+
+    public static WorldCharacter WithCraftAptitude(WorldCharacter player, CraftModelDefinition model, string craftId, long value)
+    {
+        RequirePlayerCraft(model, craftId);
+        int aptitude = (int)Math.Clamp(value, 0, CraftAptitudeRules.Max);
+        var aptitudes = new Dictionary<string, int>(player.Profile.CraftAptitudes, StringComparer.Ordinal)
+        {
+            [craftId] = aptitude
+        };
+        return player with { Profile = player.Profile with { CraftAptitudes = aptitudes } };
+    }
+
+    private static void RequirePlayerCraft(CraftModelDefinition model, string craftId)
+    {
+        if (model.Find(craftId)?.IsPlayerCraft != true)
+            throw new InvalidOperationException("Choose a player craft.");
+    }
 
     private const string KarmaCreditSource = "Cheat Menu: kill karma credit";
 
